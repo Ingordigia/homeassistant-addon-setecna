@@ -23,7 +23,7 @@ type Number struct {
 }
 
 func (n *Number) Init(systemID, sensorID string, attributes Attributes) {
-	n.CommandTemplate = "{{ (value * 10) | int }}"
+	n.CommandTemplate = attributes.CommandTemplate
 	n.CommandTopic = "homeassistant/" + attributes.EntityType + "/" + systemID + "_" + sensorID + "/set"
 	n.Device.Manufacturer = "Setecna"
 	n.Device.Model = "REG system"

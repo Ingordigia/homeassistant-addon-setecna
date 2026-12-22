@@ -30,8 +30,8 @@ Once installed use the "configuration" tab to insert the following informations:
 
 ### Optional parameters
 - Readonly:
-    - `OFF` = All parameters will be created in HA as `sensors` or `binary_sensors`, disabling any possible interactions beetween Home Assistant and your REG system.
-    - `ON` = Configuration parameters that you can change from Setecna web-interface will be created as `numbers` inside Home Assistant, enabling you to control your system inside Home Assistant
+    - `ON` = All parameters will be created in HA as `sensors` or `binary_sensors`, disabling any possible interactions beetween Home Assistant and your REG system.
+    - `OFF` (default) = Configuration parameters that you can change from Setecna web-interface will be created as `numbers` and `selects` inside Home Assistant, enabling you to control your system inside Home Assistant
 - Advanced integration:
-    - `ON` = The addon will match Home Assistant's built-in entities such as `climate` or `water_heater` with REG systems's zones and DWH parameters.
+    - `ON` = The addon will match Home Assistant's built-in `climate` entities with the REG system's zones. It requires Readonly to be `OFF`.
     - `OFF` = Home Assistant's built-in entities will not be created by the add-on (advanced users can still create them in their homeassistant's configuration.yaml)
