@@ -13,10 +13,10 @@ It's a web based integration, so your system needs to have access to the interne
 ## Prerequisites
 
 Before you can use this add-on you need to:
-1. Install an MQTT add-on
+1. Install and start an MQTT broker (the Mosquitto broker is recommended)
 1. Enable and configure the MQTT integration
 
-*The Setecna add-on will automatically connect to the MQTT broker installed in your Home Assistance instance.*
+*The Setecna add-on automatically connects to the Mosquitto broker installed in your Home Assistant instance. To use a different broker, set the MQTT parameters below.*
 
 ## How to use
 
@@ -35,3 +35,8 @@ Once installed use the "configuration" tab to insert the following informations:
 - Advanced integration:
     - `ON` = The addon will match Home Assistant's built-in `climate` entities with the REG system's zones. It requires Readonly to be `OFF`.
     - `OFF` = Home Assistant's built-in entities will not be created by the add-on (advanced users can still create them in their homeassistant's configuration.yaml)
+- MQTT host, port, user and password: set them only if you use a broker that Home Assistant does not provide to the add-ons. The port is 1883 by default.
+
+## Uninstall
+
+Entities are stored in the MQTT broker, so they remain in Home Assistant after the add-on is removed. To delete them, open the MQTT integration, select the device named after your SystemID and delete it.

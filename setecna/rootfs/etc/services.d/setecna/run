@@ -11,6 +11,7 @@ declare REG_SYSTEM_ID
 declare REG_USER
 declare REG_PASSWORD
 declare MQTT_HOST
+declare MQTT_PORT
 declare MQTT_USER
 declare MQTT_PASSWORD
 declare ADV_INT
@@ -20,23 +21,44 @@ declare READONLY
 REG_SYSTEM_ID="$(bashio::config 'systemID')"
 REG_USER="$(bashio::config 'username')"
 REG_PASSWORD="$(bashio::config 'password')"
-MQTT_HOST="$(bashio::services mqtt 'host')"
-MQTT_USER="$(bashio::services mqtt 'username')"
-MQTT_PASSWORD="$(bashio::services mqtt 'password')"
 ADV_INT="$(bashio::config 'adv_int')"
 READONLY="$(bashio::config 'readonly')"
+
+## Choose the MQTT broker: the one set by the user, or the one provided by the Supervisor.
+if bashio::config.has_value 'mqtt_host'; then
+    bashio::log.info "Using the MQTT broker set in the configuration"
+    MQTT_HOST="$(bashio::config 'mqtt_host')"
+    MQTT_PORT="$(bashio::config 'mqtt_port' '1883')"
+    MQTT_USER=""
+    MQTT_PASSWORD=""
+    if bashio::config.has_value 'mqtt_user'; then
+        MQTT_USER="$(bashio::config 'mqtt_user')"
+    fi
+    if bashio::config.has_value 'mqtt_password'; then
+        MQTT_PASSWORD="$(bashio::config 'mqtt_password')"
+    fi
+elif bashio::services.available 'mqtt'; then
+    MQTT_HOST="$(bashio::services mqtt 'host')"
+    MQTT_PORT="$(bashio::services mqtt 'port')"
+    MQTT_USER="$(bashio::services mqtt 'username')"
+    MQTT_PASSWORD="$(bashio::services mqtt 'password')"
+else
+    bashio::log.fatal "No MQTT broker available."
+    bashio::log.fatal "Install and start the Mosquitto broker, or set mqtt_host in the configuration of this add-on."
+    bashio::exit.nok
+fi
 
 export REG_SYSTEM_ID
 export REG_USER
 export REG_PASSWORD
 export MQTT_HOST
+export MQTT_PORT
 export MQTT_USER
 export MQTT_PASSWORD
 export ADV_INT
 export READONLY
 
-## Print the systemID the user supplied, defaults to ""
-bashio::log.info "${systemID:=""}"
+bashio::log.info "MQTT broker: ${MQTT_HOST}:${MQTT_PORT}"
 
 ## Run your program
 exec /usr/bin/app

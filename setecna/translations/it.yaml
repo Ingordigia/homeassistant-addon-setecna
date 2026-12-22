@@ -14,3 +14,15 @@ configuration:
   adv_int:
     name: Integrazione avanzata
     description: "[Con Modalità sola lettura disabilitata] Dove possibile l'addon trasformerà i parametri del sistema REG in entità native di Home Assistant (Es: Zone REG <-> Climate HA)."
+  mqtt_host:
+    name: Host MQTT
+    description: "Facoltativo. Impostalo solo per usare un broker diverso da quello fornito da Home Assistant."
+  mqtt_port:
+    name: Porta MQTT
+    description: "Porta del broker MQTT indicato sopra. Predefinita: 1883."
+  mqtt_user:
+    name: Utente MQTT
+    description: "Utente del broker MQTT indicato sopra."
+  mqtt_password:
+    name: Password MQTT
+    description: "Password del broker MQTT indicato sopra."

@@ -9,6 +9,7 @@ type Number struct {
 		Name         string   `json:"name"`
 		Identifiers  []string `json:"identifiers"`
 	} `json:"device"`
+	AvailabilityTopic string  `json:"availability_topic"`
 	DeviceClass       string  `json:"device_class,omitempty"`
 	EntityCategory    string  `json:"entity_category"`
 	Min               float64 `json:"min"`
@@ -29,6 +30,7 @@ func (n *Number) Init(systemID, sensorID string, attributes Attributes) {
 	n.Device.Model = "REG system"
 	n.Device.Name = systemID
 	n.Device.Identifiers = []string{systemID}
+	n.AvailabilityTopic = AvailabilityTopic(systemID)
 	n.DeviceClass = attributes.DeviceClass
 	n.EntityCategory = "config"
 	n.Min = attributes.Min
