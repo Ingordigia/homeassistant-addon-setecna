@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/add-ons/configuration#add-on-config
 name: Setecna REG system
-version: "1.2.0"
+version: "1.3.0"
 slug: setecna
 description: Setecna REG system web integration
 url: "https://github.com/Ingordigia/homeassistant-addon-setecna"
@@ -22,6 +22,10 @@ schema:
   password: "password"
   readonly: bool
   adv_int: bool
+  mqtt_host: "str?"
+  mqtt_port: "port?"
+  mqtt_user: "str?"
+  mqtt_password: "password?"
 services:
-  - mqtt:need
+  - mqtt:want
 image: "ghcr.io/ingordigia/{arch}-setecna-addon"

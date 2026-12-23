@@ -9,12 +9,13 @@ type Select struct {
 		Name         string   `json:"name"`
 		Identifiers  []string `json:"identifiers"`
 	} `json:"device"`
-	EntityCategory string   `json:"entity_category"`
-	Name           string   `json:"name"`
-	Options        []string `json:"options"`
-	StateTopic     string   `json:"state_topic"`
-	UniqueID       string   `json:"unique_id"`
-	ValueTemplate  string   `json:"value_template"`
+	AvailabilityTopic string   `json:"availability_topic"`
+	EntityCategory    string   `json:"entity_category"`
+	Name              string   `json:"name"`
+	Options           []string `json:"options"`
+	StateTopic        string   `json:"state_topic"`
+	UniqueID          string   `json:"unique_id"`
+	ValueTemplate     string   `json:"value_template"`
 }
 
 func (s *Select) Init(systemID, sensorID string, attributes Attributes) {
@@ -24,6 +25,7 @@ func (s *Select) Init(systemID, sensorID string, attributes Attributes) {
 	s.Device.Model = "REG system"
 	s.Device.Name = systemID
 	s.Device.Identifiers = []string{systemID}
+	s.AvailabilityTopic = AvailabilityTopic(systemID)
 	s.EntityCategory = "config"
 	s.Name = attributes.Name
 	s.Options = attributes.Options

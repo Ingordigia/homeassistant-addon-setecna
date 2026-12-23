@@ -22,6 +22,7 @@ type ClimateWithHumidity struct {
 		Name         string   `json:"name"`
 		Identifiers  []string `json:"identifiers"`
 	} `json:"device"`
+	AvailabilityTopic              string   `json:"availability_topic"`
 	EntityCategory                 string   `json:"entity_category"`
 	ModeStateTopic                 string   `json:"mode_state_topic"`
 	ModeStateTemplate              string   `json:"mode_state_template"`
@@ -67,6 +68,7 @@ func (c *ClimateWithHumidity) Init(number int, systemID string, season helpers.S
 	c.Device.Model = "REG system"
 	c.Device.Name = systemID
 	c.Device.Identifiers = []string{systemID}
+	c.AvailabilityTopic = AvailabilityTopic(systemID)
 	c.EntityCategory = "config"
 	c.ModeStateTopic = "homeassistant/binary_sensor/" + systemID + "_Z" + fmt.Sprint(number) + "_OUTPUT"
 	if season == helpers.Summer {
@@ -126,6 +128,7 @@ type ClimateWithoutHumidity struct {
 		Name         string   `json:"name"`
 		Identifiers  []string `json:"identifiers"`
 	} `json:"device"`
+	AvailabilityTopic              string   `json:"availability_topic"`
 	EntityCategory                 string   `json:"entity_category"`
 	ModeStateTopic                 string   `json:"mode_state_topic"`
 	ModeStateTemplate              string   `json:"mode_state_template"`
@@ -163,6 +166,7 @@ func (c *ClimateWithoutHumidity) Init(number int, systemID string, season helper
 	c.Device.Model = "REG system"
 	c.Device.Name = systemID
 	c.Device.Identifiers = []string{systemID}
+	c.AvailabilityTopic = AvailabilityTopic(systemID)
 	c.EntityCategory = "config"
 	c.ModeStateTopic = "homeassistant/binary_sensor/" + systemID + "_Z" + fmt.Sprint(number) + "_OUTPUT"
 	if season == helpers.Summer {

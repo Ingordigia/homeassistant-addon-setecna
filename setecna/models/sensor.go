@@ -7,6 +7,7 @@ type Sensor struct {
 		Name         string   `json:"name"`
 		Identifiers  []string `json:"identifiers"`
 	} `json:"device"`
+	AvailabilityTopic string `json:"availability_topic"`
 	DeviceClass       string `json:"device_class,omitempty"`
 	EntityCategory    string `json:"entity_category"`
 	Name              string `json:"name"`
@@ -22,6 +23,7 @@ func (s *Sensor) Init(systemID, sensorID string, attributes Attributes) {
 	s.Device.Model = "REG system"
 	s.Device.Name = systemID
 	s.Device.Identifiers = []string{systemID}
+	s.AvailabilityTopic = AvailabilityTopic(systemID)
 	s.DeviceClass = attributes.DeviceClass
 	s.EntityCategory = "diagnostic"
 	s.Name = attributes.Name

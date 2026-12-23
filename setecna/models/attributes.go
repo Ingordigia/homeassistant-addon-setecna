@@ -1,6 +1,9 @@
 package models
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 type Attributes struct {
 	CommandTemplate   string   `json:"command_template"`
@@ -38,18 +41,32 @@ func (m ParamsMap) AddEnabledParams(from map[string]string, isReadOnly bool) {
 	m.addCalendars(from, true, isReadOnly, !isReadOnly)
 }
 
-func (m ParamsMap) AddDisabledParams(from map[string]string, isReadOnly bool) {
-	m.addGlobals(from, false, !isReadOnly, isReadOnly)
-	m.addDomesticHotWater(from, false, !isReadOnly, isReadOnly)
-	m.addAnalogInput(from, false, !isReadOnly, isReadOnly)
-	m.addDigitalInput(from, false, !isReadOnly, isReadOnly)
-	m.addDigitalAlarm(from, false, !isReadOnly, isReadOnly)
-	m.addZones(from, false, !isReadOnly, isReadOnly)
-	m.addCircuits(from, false, !isReadOnly, isReadOnly)
-	m.addSources(from, false, !isReadOnly, isReadOnly)
-	m.addDehumidifier(from, false, !isReadOnly, isReadOnly)
-	m.addEnergymeters(from, false, !isReadOnly, isReadOnly)
-	m.addCalendars(from, false, !isReadOnly, isReadOnly)
+// Entity identifies an entity by its type and REG parameter.
+type Entity struct {
+	Type string
+	Key  string
+}
+
+// Stale returns every entity that the add-on can create, in any configuration,
+// except those in m.
+func (m ParamsMap) Stale() (stale []Entity) {
+	for _, isReadOnly := range []bool{false, true} {
+		// With no data every zone, circuit, etc. is considered present
+		all := make(ParamsMap)
+		all.AddEnabledParams(map[string]string{}, isReadOnly)
+		for key, attributes := range all {
+			entity := Entity{Type: attributes.EntityType, Key: key}
+			if m[key].EntityType != entity.Type && !slices.Contains(stale, entity) {
+				stale = append(stale, entity)
+			}
+		}
+	}
+	return stale
+}
+
+// AvailabilityTopic is where the add-on reports whether it is running.
+func AvailabilityTopic(systemID string) string {
+	return "setecna/" + systemID + "/status"
 }
 
 func (m ParamsMap) addLastUpdate(from map[string]string, static, read, write bool) {

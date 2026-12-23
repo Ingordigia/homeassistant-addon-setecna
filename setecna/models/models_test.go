@@ -36,3 +36,35 @@ func TestTemperaturesAreSigned(t *testing.T) {
 		}
 	}
 }
+
+func TestStaleEntities(t *testing.T) {
+	from := map[string]string{}
+	for key := range params() {
+		from[key] = "1"
+	}
+	from["Z2_SENSOR_CHN"] = "0"
+	m := make(ParamsMap)
+	m.AddEnabledParams(from, false)
+
+	stale := map[Entity]int{}
+	for _, e := range m.Stale() {
+		stale[e]++
+		if m[e.Key].EntityType == e.Type {
+			t.Errorf("%v is enabled", e)
+		}
+		if stale[e] > 1 {
+			t.Errorf("%v is listed twice", e)
+		}
+	}
+	for _, e := range []Entity{
+		{"sensor", "Z2_TEMP"},          // inactive zone
+		{"number", "Z2_SET_CW"},        // inactive zone
+		{"sensor", "Z1_SET_CW"},        // read-only variant of an active zone
+		{"sensor", "Z2_FORCING"},       // read-only variant of an inactive zone
+		{"binary_sensor", "Z2_OUTPUT"}, // inactive zone
+	} {
+		if stale[e] != 1 {
+			t.Errorf("%v is not removed", e)
+		}
+	}
+}
