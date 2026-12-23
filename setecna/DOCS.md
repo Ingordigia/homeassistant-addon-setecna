@@ -37,6 +37,28 @@ Once installed use the "configuration" tab to insert the following informations:
     - `OFF` = Home Assistant's built-in entities will not be created by the add-on (advanced users can still create them in their homeassistant's configuration.yaml)
 - MQTT host, port, user and password: set them only if you use a broker that Home Assistant does not provide to the add-ons. The port is 1883 by default.
 
+## Automations
+
+When the add-on stops, its entities become `unavailable`; when it starts again, they return one at a time. An automation triggered by any state change also runs in these cases, and may read zones that are not available yet.
+
+To avoid it, wait for the state to be stable and continue only if all the values are valid:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id:
+      - climate.zone_1
+      - climate.zone_2
+    to: null
+    for: "00:01:00"
+conditions:
+  - condition: state
+    entity_id:
+      - climate.zone_1
+      - climate.zone_2
+    state: ["off", "heat", "cool"]
+```
+
 ## Uninstall
 
 Entities are stored in the MQTT broker, so they remain in Home Assistant after the add-on is removed. To delete them, open the MQTT integration, select the device named after your SystemID and delete it.

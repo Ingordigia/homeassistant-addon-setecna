@@ -147,6 +147,7 @@ func do(m *mqtt.MqttServer, s *scraper.Scraper) {
 	if !isReadonly {
 		m.ListenForChange("homeassistant/+/+/set", s.Change(systemID))
 	}
+	m.SetReady()
 
 	// WAITING FOR HA TO CREATE ALL ENTITIES
 	time.Sleep(time.Second * 1)

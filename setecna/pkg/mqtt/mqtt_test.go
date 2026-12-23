@@ -58,6 +58,7 @@ func fakeBroker(t *testing.T) (port string, events chan event, conns chan net.Co
 	return port, events, conns
 }
 
+// waitFor skips the events that do not match, so the order of the calls matters.
 func waitFor(t *testing.T, events chan event, what string, match func(event) bool) {
 	t.Helper()
 	timeout := time.After(10 * time.Second)
@@ -95,13 +96,16 @@ func TestAvailabilityAndReconnection(t *testing.T) {
 		p, ok := e.packet.(*packets.ConnectPacket)
 		return ok && p.WillRetain && p.WillTopic == "status" && string(p.WillMessage) == offline
 	})
-	waitFor(t, events, "online", published(1, "status", online))
+	// "online" must always follow the subscription, or commands get lost
+	waitFor(t, events, "offline while starting", published(1, "status", offline))
 	s.ListenForChange("homeassistant/+/+/set", func(MQTT.Client, MQTT.Message) {})
+	s.SetReady()
 	waitFor(t, events, "subscription", subscribed(1))
+	waitFor(t, events, "online", published(1, "status", online))
 
 	(<-conns).Close()
-	waitFor(t, events, "online after reconnection", published(2, "status", online))
 	waitFor(t, events, "subscription after reconnection", subscribed(2))
+	waitFor(t, events, "online after reconnection", published(2, "status", online))
 
 	s.Publish(Message{Topic: "state", Message: "1"})
 	waitFor(t, events, "retained state", published(2, "state", "1"))
