@@ -1,5 +1,10 @@
 <!-- https://developers.home-assistant.io/docs/add-ons/presentation#keeping-a-changelog -->
 
+## 1.3.1
+
+- Fix commands lost while the add-on is starting: the entities now stay unavailable until it is ready to receive them
+- **Check your automations**: since 1.3.0 the entities become unavailable when the add-on stops, and available again when it starts. Automations triggered by any state change of these entities also run in these cases. See the documentation for how to avoid it
+
 ## 1.3.0
 
 - Log in again when the session on the Setecna portal expires. Previously the values stopped updating until a restart (thanks to @djalvin79)

@@ -26,12 +26,13 @@ type MqttServer struct {
 	availabilityTopic string
 
 	mu            sync.Mutex
+	ready         bool
 	subscriptions map[string]MQTT.MessageHandler
 }
 
-// Connect opens the connection to the broker. The availability topic is set to
-// "online" at every connection, and to "offline" by Disconnect or, if the add-on
-// dies, by the broker itself (Last Will).
+// Connect opens the connection to the broker. The availability topic stays
+// "offline" until SetReady, and goes back to "offline" with Disconnect or, if the
+// add-on dies, through the broker itself (Last Will).
 func (s *MqttServer) Connect(host, port, user, password, availabilityTopic string) error {
 	s.availabilityTopic = availabilityTopic
 	s.subscriptions = make(map[string]MQTT.MessageHandler)
@@ -56,14 +57,31 @@ func (s *MqttServer) Connect(host, port, user, password, availabilityTopic strin
 // onConnect runs at every connection. The broker forgets the subscriptions when
 // the connection drops, so they must be restored here.
 func (s *MqttServer) onConnect(client MQTT.Client) {
-	// QoS 0: in Paho, publishing with QoS 1 here races with the session resume
-	client.Publish(s.availabilityTopic, 0, true, online)
-
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	// Subscriptions first: once "online", Home Assistant can send commands
 	for topic, handler := range s.subscriptions {
 		s.subscribe(client, topic, handler)
 	}
+	s.publishAvailability(client)
+}
+
+// SetReady declares the add-on available. Call it after ListenForChange: the
+// commands sent before the subscription are lost.
+func (s *MqttServer) SetReady() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.ready = true
+	s.publishAvailability(s.client)
+}
+
+func (s *MqttServer) publishAvailability(client MQTT.Client) {
+	status := offline
+	if s.ready {
+		status = online
+	}
+	// QoS 0: in Paho, publishing with QoS 1 in onConnect races with the session resume
+	client.Publish(s.availabilityTopic, 0, true, status)
 }
 
 func (s *MqttServer) subscribe(client MQTT.Client, topic string, handler MQTT.MessageHandler) {
